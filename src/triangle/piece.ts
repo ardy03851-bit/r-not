@@ -1,17 +1,19 @@
 import { Matrix4, Vector3 } from "three";
 import GUI from "three/examples/jsm/libs/lil-gui.module.min.js";
 import commonCode from "../wgsl/common.wgsl?raw";
+import screenCode from "../wgsl/screen.wgsl?raw";
 import mossCode from "../wgsl/moss.wgsl?raw";
 import postCode from "../wgsl/post.wgsl?raw";
 import shadeCode from "../wgsl/shade.wgsl?raw";
 import shootsCode from "../wgsl/shoots.wgsl?raw";
-import { openGpu, screenVertex, type Gpu } from "../shared/gpu";
+import { openGpu, type Gpu } from "../shared/gpu";
 import { dropMesh, fruitMesh, scatter, shootMesh, surfaceNets, type Solid } from "../shared/mesh";
 import {
   createTuner,
   deviceProfile,
   lookFor,
   pixelRatio,
+  search,
   tune,
   writeQuality,
   type Look,
@@ -161,6 +163,8 @@ const main = async (options: PieceOptions) => {
   context.configure({ device, format, alphaMode: "opaque" });
 
   const module = (...code: string[]) => device.createShaderModule({ code: code.join("\n") });
+  /** a pass over the whole picture: always the shared vertex shader, plus the fragment code */
+  const full = (...code: string[]) => device.createShaderModule({ code: [commonCode, screenCode, ...code].join("\n") });
   const compute = (code: GPUShaderModule, entryPoint: string) =>
     device.createComputePipeline({
       layout: "auto",
@@ -204,6 +208,7 @@ const main = async (options: PieceOptions) => {
 
   const meshes: Solid[] = [];
   const rootParts: Float32Array[] = [];
+  let baked = 0;
   for (let i = 0; i < STONES; i++) {
     const head = new ArrayBuffer(16);
     new Uint32Array(head, 0, 1)[0] = N;
@@ -223,6 +228,7 @@ const main = async (options: PieceOptions) => {
 
     const solid = facing(surfaceNets(sdf, N));
     meshes.push(solid);
+    baked += solid.indices.length;
     // a tablet gets fewer shoots as well as fewer pixels: the cull walks all of them every frame
     const { roots, count } = scatter(solid, MOST_SHOOTS * look.shoots, 9, true);
     // only faces that show grow moss: a shoot from one that doesn't would just stick out past the edge
@@ -254,6 +260,11 @@ const main = async (options: PieceOptions) => {
     firstVertex += m.positions.length / 3;
     return out;
   });
+  // the bake is the one step that can come back with nothing: the compute pass ran, the field
+  // stayed empty, and every buffer after it would be zero bytes. Better to say so than to draw
+  // a blank page and fill the console with invalid bindings.
+  if (!baked) throw new Error("The stones came out empty — the bake ran but made no geometry.");
+
   const solidPositions = upload(
     join(
       meshes.map((m) => m.positions),
@@ -383,15 +394,15 @@ const main = async (options: PieceOptions) => {
         ...(counted ? { multisample } : {}),
       });
     const shadePipeline = screen(
-      module(
-        commonCode,
-        `const SHADE = 3.0;\nconst BLADES = ${look.shade};\n@group(0) @binding(2) var layers: texture_2d<f32>;\nfn layerAt(at: vec2i) -> f32 { return textureLoad(layers, at, 0).r; }`,
+      full(
+        `const SHADE = 3.0;\nconst BLADES = ${look.shade};`,
+        "@group(0) @binding(2) var layers: texture_2d<f32>;\nfn layerAt(at: vec2i) -> f32 { return textureLoad(layers, at, 0).r; }",
         shadeCode,
       ),
       hdrFormat,
       false,
     );
-    const postPipeline = screen(module(commonCode, `const DOF = ${look.blur};`, postCode), format, false);
+    const postPipeline = screen(full(`const DOF = ${look.blur};`, postCode), format, false);
     return {
       multisample,
       skyPipeline,
@@ -995,7 +1006,7 @@ const main = async (options: PieceOptions) => {
   requestAnimationFrame(loop);
 
   const gui = new GUI({ title: "moss" });
-  if (!options.panel && !new URLSearchParams(location.search).has("panel")) gui.close();
+  if (!options.panel && !new URLSearchParams(search()).has("panel")) gui.close();
   const changed = () => {
     aim();
     plan();

@@ -9,11 +9,12 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "test": "npm run typecheck && npm run test:unit && npm run test:shaders",
+    "test": "npm run typecheck && npm run test:unit && npm run test:shaders && npm run test:headless",
     "test:unit": "vitest run",
     "test:shaders": "node tools/shaders.mts",
     "test:browser": "node tools/smoke.mjs",
-    "test:all": "npm test && npm run test:browser"
+    "test:all": "npm test && npm run test:browser",
+    "test:headless": "node tools/headless.mts"
   },
   "dependencies": {
     "three": "^0.182.0"
@@ -28,6 +29,7 @@
     "prettier": "^3.6.2",
     "typescript": "^5.9.3",
     "vite": "^7.3.1",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "webgpu": "^0.6.2"
   }
 }

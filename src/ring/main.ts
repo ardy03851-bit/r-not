@@ -7,7 +7,7 @@
 
 import { brand, hideLoading, Hud, showProblem } from "../shared/hud";
 import { canTryWebGpu, webGpuAdvice } from "../shared/gpu";
-import { autoQuality, deviceProfile, readQuality } from "../shared/settings";
+import { autoQuality, deviceProfile, readQuality, search } from "../shared/settings";
 import { createPiece, forms, type FormName } from "./piece";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#stage")!;
@@ -31,7 +31,7 @@ other.textContent = "triangle";
 picker.append(other);
 document.body.append(hud.root, brand());
 
-const asked = new URLSearchParams(location.search).get("form");
+const asked = new URLSearchParams(search()).get("form");
 const form: Partial<{ form: FormName }> = asked && asked in forms ? { form: asked as FormName } : {};
 
 let piece: Awaited<ReturnType<typeof createPiece>> | undefined;
