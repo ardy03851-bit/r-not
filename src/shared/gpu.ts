@@ -46,22 +46,5 @@ export async function openGpu(onLost?: (reason: string) => void): Promise<Gpu> {
   return { adapter, device, format: navigator.gpu.getPreferredCanvasFormat() };
 }
 
-/** two triangles over the whole screen, for the passes that work on the picture itself */
-export const screenVertex = /* wgsl */ `
-struct Screen {
-  @builtin(position) clip: vec4f,
-  @location(0) uv: vec2f,
-};
-
-@vertex
-fn vs(@builtin(vertex_index) i: u32) -> Screen {
-  let c = vec2f(f32((i << 1u) & 2u), f32(i & 2u));
-  var o: Screen;
-  o.clip = vec4f(c * 2.0 - 1.0, 0.0, 1.0);
-  o.uv = vec2f(c.x, 1.0 - c.y);
-  return o;
-}
-`;
-
 /** enough of a yes to start: `navigator.gpu` exists and can be asked. A lost adapter is told apart later */
 export const canTryWebGpu = (): boolean => hasWebGpu();

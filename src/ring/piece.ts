@@ -3,6 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import GUI from "three/examples/jsm/libs/lil-gui.module.min.js";
 import bakeCode from "../wgsl/bake.wgsl?raw";
 import commonCode from "../wgsl/common.wgsl?raw";
+import screenCode from "../wgsl/screen.wgsl?raw";
 import cullCode from "../wgsl/cull.wgsl?raw";
 import dampCode from "../wgsl/damp.wgsl?raw";
 import formsCode from "../wgsl/forms.wgsl?raw";
@@ -78,6 +79,8 @@ export async function createPiece(canvas: HTMLCanvasElement, options: RingOption
   context.configure({ device, format, alphaMode: "opaque" });
 
   const module = (...code: string[]) => device.createShaderModule({ code: code.join("\n") });
+  /** a pass over the whole picture: always the shared vertex shader, plus the fragment code */
+  const full = (...code: string[]) => device.createShaderModule({ code: [commonCode, screenCode, ...code].join("\n") });
   const compute = (code: GPUShaderModule, entryPoint: string) =>
     device.createComputePipeline({
       layout: "auto",
@@ -191,7 +194,10 @@ export async function createPiece(canvas: HTMLCanvasElement, options: RingOption
     await sdfRead.mapAsync(GPUMapMode.READ);
     sdf = new Float32Array(sdfRead.getMappedRange().slice(0));
     sdfRead.unmap();
-    return surfaceNets(sdf, N);
+    const solid = surfaceNets(sdf, N);
+    // an empty bake means nothing to draw and nothing for the moss to stand on
+    if (!solid.indices.length) throw new Error("The stone came out empty — the bake ran but made no geometry.");
+    return solid;
   };
 
   // ---- the stone ----
@@ -305,9 +311,9 @@ export async function createPiece(canvas: HTMLCanvasElement, options: RingOption
 
     // ---- the lens ----
     // one form, so nothing here needs telling apart
-    const shadeModule = module(
-      commonCode,
-      `const SHADE = 1.0;\nconst BLADES = ${look.shade};\nfn layerAt(at: vec2i) -> f32 { return 0.0; }`,
+    const shadeModule = full(
+      `const SHADE = 1.0;\nconst BLADES = ${look.shade};`,
+      "fn layerAt(at: vec2i) -> f32 { return 0.0; }",
       shadeCode,
     );
     const shadePipeline = device.createRenderPipeline({
@@ -320,7 +326,7 @@ export async function createPiece(canvas: HTMLCanvasElement, options: RingOption
       },
       primitive: { topology: "triangle-list" },
     });
-    const postModule = module(commonCode, `const DOF = ${look.blur};`, postCode);
+    const postModule = full(`const DOF = ${look.blur};`, postCode);
     const postPipeline = device.createRenderPipeline({
       layout: "auto",
       vertex: { module: postModule, entryPoint: "vs" },
@@ -587,7 +593,7 @@ export async function createPiece(canvas: HTMLCanvasElement, options: RingOption
     // the lens reads the shaded picture when there is one, and the render itself when there isn't
     postGroup = bindings(shaders.postPipeline, 0, [{ buffer: frameBuffer }, (look.shade ? shaded : hdr).createView(), flat]);
   };
-  addEventListener("resize", resize);
+  window.addEventListener("resize", resize);
 
   // ---- a frame ----
 

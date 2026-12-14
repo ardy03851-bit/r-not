@@ -76,9 +76,11 @@ src/triangle/
 src/ring/
   main.ts                     the page: forms, hints, panel
   piece.ts                    the piece: bake, reaction-diffusion, render loop
-src/wgsl/                     shaders shared by both pages
+src/wgsl/                     shaders shared by both pages, screen.wgsl among them
 src/wgsl/triangle/            the triangle's own shaders
-tools/shaders.mts             every shader module, through naga
+tools/shaders.mts             every shader module the pieces assemble, through naga and Dawn
+tools/dawn.mts                the shader compiler on its own, since Dawn and naga want separate processes
+tools/headless.mts            both pages booted in Node against Dawn's null backend
 tools/smoke.mjs               both pages in a real browser
 tests/                        unit tests, in vitest
 ```
@@ -91,17 +93,28 @@ browser tools.
 ## Testing
 
 ```sh
-npm test                 # typecheck, unit tests, and every shader through naga
+npm test                 # typecheck, unit tests, the shaders, and a headless boot
 npm run test:browser     # both pages in a browser, needs Chrome (see below)
 ```
 
-- **Shaders** (`tools/shaders.mts`): every module the two pages assemble — including the
-  variants for `shade` on and off and depth of field on and off — is parsed and validated by
-  [naga](https://github.com/gfx-rs/wgpu/tree/trunk/naga), the compiler family the browsers
-  use. 38 modules, about half a second.
+- **Shaders** (`tools/shaders.mts`): the module lists are read _out of the pieces_, not written
+  down here, because a transcribed list is what let an earlier version of this test pass while
+  both pages were broken. Each composition is parsed and validated by
+  [naga](https://github.com/gfx-rs/wgpu/tree/trunk/naga) and compiled by
+  [Dawn](https://developer.chrome.com/docs/web-platform/webgpu), the implementation Chrome
+  ships; the full-screen ones are also built as render pipelines, the way a browser builds them,
+  and every entry point the pieces name has to exist in something they compose. A hole this
+  script cannot fill is an error, never a skip.
+- **Headless boot** (`tools/headless.mts`): both pages are bundled, given a `happy-dom` document
+  and a canvas whose context is Dawn's null backend, and started. Buffers, bind groups, samplers
+  and pipelines are all really created and validated. The null backend runs no compute, so the
+  bake comes back empty and the app's own guard is what you see — the rule is: reach a picture,
+  or reach that one sentence, and nothing else in the console. It found a bare `location` global,
+  a bare `addEventListener`, and an empty bake being drawn instead of reported.
 - **Unit** (`tests/`): the tuner and the device profile, the meshes and the level-of-detail
-  slices, the settings panel in a DOM, and the pages themselves — that every link points at a
-  file that exists, that every entry point does, and that no shader import went missing.
+  slices, the settings panel in a DOM, the pages themselves — every link and entry point must
+  resolve — and the shape of the shader assembly: that a pass over the picture can only be built
+  by the helper that carries `screen.wgsl` with it.
 - **Browser** (`tools/smoke.mjs`): loads both pages, flips the setting through every level,
   measures frames, checks pause and that the choice is remembered, and fails on a console
   error. It needs a browser binary with WebGPU:

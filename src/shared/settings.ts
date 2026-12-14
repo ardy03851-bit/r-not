@@ -161,7 +161,12 @@ export function lookFor(quality: Quality, device: Device): Look {
 const KEY = "moss:quality";
 
 /** the setting, from a link if it has one, then what was chosen last time */
-export function readQuality(search: string = globalThis.location?.search ?? "", storage: Storage | null = safeStorage()): Quality {
+/** the address's query. A bare `location` is a global in a page and nowhere else, so it is reached for */
+export function search(): string {
+  return globalThis.location?.search ?? "";
+}
+
+export function readQuality(search = globalThis.location?.search ?? "", storage: Storage | null = safeStorage()): Quality {
   const asked = new URLSearchParams(search).get("quality");
   if (asked && (QUALITIES as readonly string[]).includes(asked)) return asked as Quality;
   try {
