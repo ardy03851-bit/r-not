@@ -1,0 +1,369 @@
+/* The small things round the picture: the settings panel, the loading line, and the way out. */
+
+:root {
+  --moss-ink: #c9cdb9;
+  --moss-dim: #9a9f8c;
+  --moss-panel: rgba(14, 18, 12, 0.82);
+  --moss-line: rgba(201, 205, 185, 0.16);
+  --moss-accent: #b9c98a;
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0c0f0a;
+  color: var(--moss-ink);
+  font:
+    14px/1.45 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+}
+
+#stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  touch-action: none;
+  outline: none;
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--moss-dim);
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+#loading.gone {
+  opacity: 0;
+}
+
+#loading.error {
+  color: #e8c3a8;
+  max-width: 34rem;
+  margin-inline: auto;
+  pointer-events: auto;
+  user-select: text;
+}
+
+/* the settings panel */
+
+.hud {
+  position: fixed;
+  z-index: 20;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-size: 13px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hud-toggle {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--moss-line);
+  border-radius: 50%;
+  background: rgba(12, 15, 10, 0.55);
+  color: var(--moss-ink);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0.75;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.hud-toggle:hover,
+.hud-toggle:focus-visible,
+.hud-toggle[aria-expanded="true"] {
+  opacity: 1;
+}
+
+.hud-toggle:active {
+  transform: scale(0.94);
+}
+
+.hud-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.hud-panel {
+  width: 15.5rem;
+  max-width: calc(100vw - 20px);
+  max-height: min(70dvh, 34rem);
+  overflow: auto;
+  padding: 0.85rem 0.95rem 0.95rem;
+  border: 1px solid var(--moss-line);
+  border-radius: 12px;
+  background: var(--moss-panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  overscroll-behavior: contain;
+}
+
+.hud-panel[hidden] {
+  display: none;
+}
+
+.hud-panel h2 {
+  margin: 0 0 0.6rem;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--moss-dim);
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+}
+
+.hud-row + .hud-row {
+  border-top: 1px solid rgba(201, 205, 185, 0.08);
+}
+
+.hud-row label,
+.hud-row .hud-label {
+  color: var(--moss-ink);
+}
+
+.hud-select,
+.hud-button {
+  font: inherit;
+  font-size: 13px;
+  color: var(--moss-ink);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--moss-line);
+  border-radius: 8px;
+  padding: 0.3rem 0.5rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+
+.hud-select:focus-visible,
+.hud-button:focus-visible {
+  outline: 2px solid var(--moss-accent);
+  outline-offset: 2px;
+}
+
+.hud-note {
+  margin: 0.35rem 0 0.15rem;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--moss-dim);
+  min-height: 2.4em;
+}
+
+.hud-stats {
+  margin: 0.6rem 0 0;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(201, 205, 185, 0.08);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--moss-dim);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hud-links {
+  display: flex;
+  gap: 0.9rem;
+  margin-top: 0.7rem;
+}
+
+.hud-links a {
+  color: var(--moss-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--moss-line);
+  padding-bottom: 1px;
+}
+
+.hud-links a:hover,
+.hud-links a:focus-visible {
+  border-bottom-color: var(--moss-accent);
+}
+
+/* the way out, bottom left, kept clear of the notch */
+
+.brand {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 10;
+  font-size: 12.5px;
+  color: var(--moss-dim);
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+.brand a {
+  color: var(--moss-ink);
+  text-decoration: none;
+  opacity: 0.7;
+}
+
+.brand a:hover,
+.brand a:focus-visible {
+  opacity: 1;
+}
+
+.brand .sep {
+  opacity: 0.4;
+}
+
+/* hints, for the ring */
+
+.hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(2.6rem, calc(env(safe-area-inset-bottom) + 2.2rem));
+  margin: 0;
+  padding: 0 1.25rem;
+  text-align: center;
+  color: var(--moss-ink);
+  font-size: 13px;
+  opacity: 0.8;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+
+.hint.gone {
+  opacity: 0;
+}
+
+/* forms picker, for the ring */
+
+.forms {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.forms button,
+.forms a {
+  padding: 6px 9px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--moss-ink);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.forms button:hover,
+.forms button:focus-visible,
+.forms button[aria-pressed="true"],
+.forms a:hover,
+.forms a:focus-visible {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* hands need bigger targets */
+
+@media (pointer: coarse) {
+  .hud {
+    font-size: 15px;
+  }
+  .hud-toggle {
+    width: 44px;
+    height: 44px;
+  }
+  .hud-toggle svg {
+    width: 22px;
+    height: 22px;
+  }
+  .hud-panel {
+    width: 17rem;
+    padding: 1rem 1.1rem 1.15rem;
+  }
+  .hud-select,
+  .hud-button {
+    font-size: 15px;
+    min-height: 2.6rem;
+    padding: 0.4rem 0.7rem;
+  }
+  .hud-note,
+  .hud-stats {
+    font-size: 13px;
+  }
+  .forms button,
+  .forms a {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+  .hint {
+    font-size: 15px;
+    bottom: max(5.6rem, calc(env(safe-area-inset-bottom) + 5rem));
+  }
+}
+
+@media (max-width: 640px) {
+  .brand {
+    max-width: 55vw;
+    font-size: 12px;
+  }
+  .forms {
+    left: max(12px, env(safe-area-inset-left));
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #loading,
+  .hud-toggle,
+  .hint {
+    transition: none;
+  }
+}
