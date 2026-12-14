@@ -1,74 +1,18 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0f0a" />
+    <meta
+      name="description"
+      content="Oscar Reutersvärd's impossible triangle, in pebbles two centimetres across, with moss growing on them. Drawn with WebGPU."
+    />
     <title>Moss · Codevember 2026</title>
-    <style>
-      html,
-      body {
-        margin: 0;
-        height: 100%;
-        overflow: hidden;
-        background: #0c0f0a;
-        color: #9a9f8c;
-        font: 14px system-ui, sans-serif;
-      }
-      canvas {
-        display: block;
-        width: 100%;
-        height: 100%;
-      }
-      #other {
-        position: fixed;
-        right: 12px;
-        bottom: 10px;
-        color: #c9cdb9;
-        font-size: 13px;
-        text-decoration: none;
-        opacity: 0.55;
-      }
-      #other:hover,
-      #other:focus-visible {
-        opacity: 1;
-      }
-      #loading {
-        position: fixed;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        margin: 0;
-      }
-    </style>
-    <script type="module" crossorigin="" src="main-DnyC0OUj.js"></script>
-    <link rel="modulepreload" crossorigin="" href="shoots-DsF0y3sK.js">
   </head>
   <body>
-    <canvas id="stage"></canvas>
+    <canvas id="stage" aria-label="An impossible triangle of stones, with a moss ball hopping along the top row"></canvas>
     <p id="loading">growing</p>
-    <a id="other" href="ring.html">ring</a>
-  
-    <style>
-      #codevember {
-        position: fixed;
-        left: 12px;
-        bottom: 10px;
-        z-index: 1000;
-        font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        color: #fff;
-        mix-blend-mode: difference;
-      }
-      #codevember a {
-        color: inherit;
-        text-decoration: none;
-      }
-      #codevember a:hover {
-        text-decoration: underline;
-      }
-    </style>
-    <footer id="codevember">
-      <a href="../index.html">← Codevember 2026</a> · 5 Moss · Yuri Artiukh
-      <a href="https://github.com/akella/codevember-2026/tree/main/05-moss">github</a>
-    </footer>
-  
-
-</body></html>
+    <script type="module" src="./src/triangle/main.ts"></script>
+  </body>
+</html>
